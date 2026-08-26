@@ -1,0 +1,21 @@
+@server=http://localhost:4004
+@username=alice
+@password=
+
+
+### createTravel
+# @name createTravel_POST
+POST {{server}}/odata/v4/travel-agent/createTravel
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "Description": "Business Trip for Pierre Marshall",
+  "CustomerID": "000287",
+  "Bookings": [
+    {
+      "FlightID": "SW0001",
+      "FlightDate": "2027-03-08"
+    }
+  ]
+}

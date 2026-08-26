@@ -1,0 +1,3 @@
+ID,Description,CustomerID,createdAt,createdBy,modifiedAt,modifiedBy
+1,"Business Trip for Christine, Pierre",000608,2023-07-19T19:54:13.000Z,Meier,2023-07-21T20:07:58.000Z,Lindwurm
+2,Vacation,000093,2023-07-01T22:05:32.000Z,Detemple,2023-07-20T02:37:18.000Z,Mustermann
