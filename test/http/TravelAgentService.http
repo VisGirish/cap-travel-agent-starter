@@ -3,9 +3,9 @@
 @password=
 
 
-### createTravel
-# @name createTravel_POST
-POST {{server}}/odata/v4/travel-agent/createTravel
+### createTravelBooking
+# @name createTravelBooking_POST
+POST {{server}}/odata/v4/travel-agent/createTravelBooking
 Content-Type: application/json
 Authorization: Basic {{username}}:{{password}}
 

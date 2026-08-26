@@ -6,7 +6,7 @@ service TravelAgentService {
      * Call this AFTER the user has approved a complete plan.
      * Returns the new Travel ID and Description.
      */
-    action createTravel(
+    action createTravelBooking(
                         /**
                          * Free-text trip description, e.g. "Weekend in Paris".
                          */

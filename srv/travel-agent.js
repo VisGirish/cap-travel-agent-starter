@@ -7,7 +7,7 @@ export class TravelAgentService extends cds.ApplicationService {
     /** Helper function to get today's date in YYYY-MM-DD format. */
     const today = () => new Date().toISOString().slice(0, 10);
 
-    this.on("createTravel", async (req) => {
+    this.on("createTravelBooking", async (req) => {
       let { Bookings } = req.data;
       let BeginDate = Bookings?.at(0)?.FlightDate || today();
       let EndDate = Bookings?.at(-1)?.FlightDate || today();
