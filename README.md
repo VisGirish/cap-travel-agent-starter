@@ -135,7 +135,7 @@ const query = SELECT.from("Flights").columns("ID", "aircraft", "origin.name", "o
 // --- Book a trip ---
 const agent = await cds.connect.to("TravelAgentService");
 const result = await agent.send({
-  query: "createTravelBooking",
+  event: "createTravelBooking",
   data: {
     Description: "Weekend in Frankfurt",
     CustomerID: "000287",
