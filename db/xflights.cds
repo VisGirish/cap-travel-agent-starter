@@ -4,6 +4,7 @@ using {
   managed
 } from '@sap/cds/common';
 
+
 namespace sap.capire.flights;
 
 /**
