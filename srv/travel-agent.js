@@ -1,4 +1,5 @@
 import cds from "@sap/cds";
+import { searchAirports, searchFlights } from "./agents/travel-agent/tools.js";
 
 export class TravelAgentService extends cds.ApplicationService {
   async init() {
@@ -22,6 +23,22 @@ export class TravelAgentService extends cds.ApplicationService {
       return { ID };
     });
 
+    this.on("testSearchAirports", async (req) => {
+      const result = await searchAirports.invoke({
+        search: req.data.search,
+      });
+
+      return result;
+    });
+
+    this.on("testSearchFlights", async (req) => {
+      const result = await searchFlights.invoke({
+        originAirportId: req.data.originAirportId,
+        destinationAirportId: req.data.destinationAirportId,
+      });
+
+      return result;
+    });
     return super.init();
   }
 }

@@ -4,7 +4,8 @@
   "type": "module",
   "private": true,
   "dependencies": {
-    "@sap/cds": "^10"
+    "@sap/cds": "^10",
+    "langchain": "^1.5.6"
   },
   "devDependencies": {
     "@cap-js/sqlite": "^3"

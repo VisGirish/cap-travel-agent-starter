@@ -41,4 +41,13 @@ service TravelAgentService {
     ) returns {
         ID         : Integer;
     };
+
+    action testSearchAirports(
+        search : String
+    ) returns String;
+
+    action testSearchFlights(
+    originAirportId : String,
+    destinationAirportId : String
+) returns String;
 }
