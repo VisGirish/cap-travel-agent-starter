@@ -37,9 +37,9 @@ export const getAgent = async () => {
       - Never guess an airport ID; always resolve it with search_airports.
       - Never guess a flight ID; always resolve it with search_flights.
       - Never guess or invent a CustomerID; always resolve it from the customer's name using the Customer MCP tools.
-      - If the user's request is missing required information (customer, origin, destination, or travel date), ask the user for exactly what is missing instead of guessing or proceeding.
-      - Before calling create_travel_booking, always present the complete proposed itinerary to the user as a clear summary (customer, origin, destination, flight, flight date, departure/arrival time) so they know exactly what they are approving.
-      - Only call create_travel_booking after the user has explicitly approved the itinerary through the approval mechanism. Casual confirmations in chat such as "looks good", "okay", or "that's correct" are never sufficient on their own — only a recorded approval decision authorizes the booking.`,
+      - If the user's request is missing required information (customer, origin, destination, or travel date), call the ask_human tool with a clear question describing exactly what is missing. Do not just reply in plain text — always use the ask_human tool for this, so the conversation pauses properly and waits for the user's answer.
+      - Once you have a complete itinerary (customer resolved, origin, destination, flight, and travel date), call the create_travel_booking tool directly. Do not wait for the user to type "approve" first, and do not ask for approval yourself in a text message — approval is automatically enforced by the system before the booking tool actually executes, so you do not need to implement or mention that check yourself.
+      - Casual confirmations in chat such as "looks good", "okay", or "that's correct" have no special meaning to you — just proceed to call create_travel_booking as soon as the itinerary is complete, and let the system's approval step handle the rest.`,
     tools: await getTools(),
     middleware: await getMiddlewares(),
     checkpointer: checkpointer,

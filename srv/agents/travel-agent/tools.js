@@ -2,6 +2,7 @@ import cds from "@sap/cds";
 import { tool } from "langchain";
 import { MultiServerMCPClient } from "@langchain/mcp-adapters";
 import { z } from "zod";
+import { interrupt } from "@langchain/langgraph";
 
 const LOG = cds.log("travel-agent");
 
@@ -126,6 +127,28 @@ const createTravelBooking = tool(
     }),
   },
 );
+const askHuman = tool(
+  // Runtime aspect
+  async ({ question }) => {
+    // Pauses the graph here and waits for the human's answer.
+    // Whatever value the caller resumes with (Command({ resume })) becomes
+    // the return value of this interrupt() call.
+    const answer = interrupt({ question });
+    return answer;
+  },
+
+  // Design-time aspect
+  {
+    name: "ask_human",
+    description:
+      "Use this whenever required booking information is missing — customer, origin airport, destination airport, or travel date. Call this instead of just replying in text; it pauses the conversation and formally waits for the user's answer. Pass a single clear question describing exactly what is missing.",
+    schema: z.object({
+      question: z
+        .string()
+        .describe("A clear question asking the user for the missing information"),
+    }),
+  },
+);
 const getMcpTools = async () => {
   const mcpClient = new MultiServerMCPClient({
     mcpServers: {
@@ -141,6 +164,6 @@ const getMcpTools = async () => {
 export const getTools = async () => {
   const mcpTools = await getMcpTools();
 
-  return [searchAirports, searchFlights, createTravelBooking, ...mcpTools];
+  return [searchAirports, searchFlights, createTravelBooking, askHuman, ...mcpTools];
 };
 export { searchAirports, searchFlights };

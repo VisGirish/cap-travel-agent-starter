@@ -49,17 +49,38 @@ export class LangChainAgentExecutor {
 
       let res;
       if (ctx.task || state.tasks.length > 0) {
-        const decision = messageText.toLowerCase().includes("approve")
-          ? "approve"
-          : messageText.toLowerCase().includes("reject")
-            ? "reject"
-            : messageText;
-        res = await this.#agent.invoke(
-          new Command({
-            resume: { decisions: [{ type: decision }] }, // or "reject"
-          }),
-          config,
-        );
+        // A pending interrupt can be one of two kinds:
+        //  1) an approval-style interrupt from humanInTheLoopMiddleware
+        //     (create_travel_booking) — value has an `actionRequests` array
+        //  2) an ask_human interrupt (raw interrupt() call) — value has a
+        //     plain `question` string
+        // We inspect the pending interrupt's value shape to decide how to
+        // resume, since each expects a differently shaped resume payload.
+        const pendingInterrupt = state.tasks[0]?.interrupts?.[0]?.value;
+        const isApprovalInterrupt =
+          pendingInterrupt &&
+          typeof pendingInterrupt === "object" &&
+          "actionRequests" in pendingInterrupt;
+
+        if (isApprovalInterrupt) {
+          const decision = messageText.toLowerCase().includes("approve")
+            ? "approve"
+            : messageText.toLowerCase().includes("reject")
+              ? "reject"
+              : messageText;
+          res = await this.#agent.invoke(
+            new Command({
+              resume: { decisions: [{ type: decision }] }, // or "reject"
+            }),
+            config,
+          );
+        } else {
+          // ask_human interrupt — resume with the user's free-text answer directly
+          res = await this.#agent.invoke(
+            new Command({ resume: messageText }),
+            config,
+          );
+        }
       } else {
         res = await this.#agent.invoke(
           {
@@ -79,8 +100,14 @@ export class LangChainAgentExecutor {
       if (isInterrupted(res)) {
         const requests = [];
         for (const i of res[INTERRUPT]) {
-          for (const actionRequest of i.value.actionRequests) {
-            requests.push(actionRequest.description);
+          if (i.value?.actionRequests) {
+            // approval-style interrupt (from humanInTheLoopMiddleware)
+            for (const actionRequest of i.value.actionRequests) {
+              requests.push(actionRequest.description);
+            }
+          } else if (i.value?.question) {
+            // ask_human-style interrupt (raw interrupt() call)
+            requests.push(i.value.question);
           }
         }
         const msg = requests.join("\n");
