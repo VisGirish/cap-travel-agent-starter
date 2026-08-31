@@ -3,11 +3,29 @@
 @password=
 
 
+### testSearchAirports
+# @name testSearchAirports_POST
+POST {{server}}/odata/v4/travel-agent/testSearchAirports
+Content-Type: application/json
+
+{
+  "search": "SFO"
+}
+
+### testSearchFlights
+# @name testSearchFlights_POST
+POST {{server}}/odata/v4/travel-agent/testSearchFlights
+Content-Type: application/json
+
+{
+  "originAirportId": "SFO",
+  "destinationAirportId": "JFK"
+}
+
 ### createTravelBooking
 # @name createTravelBooking_POST
 POST {{server}}/odata/v4/travel-agent/createTravelBooking
 Content-Type: application/json
-Authorization: Basic {{username}}:{{password}}
 
 {
   "Description": "Business Trip for Pierre Marshall",
@@ -18,4 +36,13 @@ Authorization: Basic {{username}}:{{password}}
       "FlightDate": "2027-03-08"
     }
   ]
+}
+
+### invoke (full agent — needs OpenRouter key + MCP server on :4005 running)
+# @name invoke_POST
+POST {{server}}/odata/v4/travel-agent/invoke
+Content-Type: application/json
+
+{
+  "message": "Find me a flight from SFO to JFK"
 }

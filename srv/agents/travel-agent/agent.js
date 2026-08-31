@@ -1,7 +1,7 @@
 import { MemorySaver, InMemoryStore } from "@langchain/langgraph";
-// import { OrchestrationClient } from "@sap-ai-sdk/langchain";
+import { OrchestrationClient } from "@sap-ai-sdk/langchain";
 import { context, createAgent } from "langchain";
-// import { getA2aServerUrl } from "../../a2a/a2a-utils.js";
+import { getA2aServerUrl } from "../../a2a/a2a-utils.js";
 import { getTools } from "./tools.js";
 import { ChatOpenRouter } from "@langchain/openrouter";
 // import { getMiddlewares } from "./middlewares.js";
@@ -9,17 +9,17 @@ import { ChatOpenRouter } from "@langchain/openrouter";
 const checkpointer = new MemorySaver(); // short-term memory
 const store = new InMemoryStore(); // long-term memory
 
-const model = new ChatOpenRouter({
-  model: "nvidia/nemotron-3-ultra-550b-a55b:free",
-});
-
-// const model = new OrchestrationClient({
-//   promptTemplating: {
-//     model: {
-//       name: "gpt-5.4",
-//     },
-//   },
+// const model = new ChatOpenRouter({
+//   model: "nvidia/nemotron-3-ultra-550b-a55b:free",
 // });
+
+const model = new OrchestrationClient({
+  promptTemplating: {
+    model: {
+      name: "gpt-5.4",
+    },
+  },
+});
 
 export const getAgent = async () => {
   return createAgent({
@@ -39,7 +39,7 @@ export const getAgent = async () => {
 };
 
 export const AgentCard = {
-  name: "bookshop-agent",
+  name: "travel-agent",
   description: "Provides information about books and allows updating stock.",
   url: getA2aServerUrl(),
   provider: { organization: "Anselm", url: "https://example.com" },
@@ -57,7 +57,7 @@ export const AgentCard = {
       name: "Search Airports",
       description:
         "Searches for airports by airport code, airport name, or city",
-      tags: ["airport"],
+      tags: ["airport", "travel", "flight"],
       examples: [
         "find the airport for SFO",
         "find the airport for San Francisco",

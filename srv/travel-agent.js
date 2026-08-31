@@ -14,7 +14,11 @@ export class TravelAgentService extends cds.ApplicationService {
       };
 
       const travelAgent = await getAgent();
-      const result = await travelAgent.invoke(agentInputs);
+      const result = await travelAgent.invoke(agentInputs, {
+        configurable: {
+          thread_id: req.headers["x-correlation-id"] || cds.utils.uuid(),
+        },
+      });
 
       console.log(result.messages[result.messages.length - 1].content);
 
