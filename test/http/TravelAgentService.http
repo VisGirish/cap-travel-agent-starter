@@ -1,6 +1,5 @@
 @server=http://localhost:4004
-@username=alice
-@password=
+@thread-id=demo-thread-001
 
 
 ### testSearchAirports
@@ -9,7 +8,7 @@ POST {{server}}/odata/v4/travel-agent/testSearchAirports
 Content-Type: application/json
 
 {
-  "search": "SFO"
+  "search": "San Francisco"
 }
 
 ### testSearchFlights
@@ -19,10 +18,10 @@ Content-Type: application/json
 
 {
   "originAirportId": "SFO",
-  "destinationAirportId": "JFK"
+  "destinationAirportId": "LAX"
 }
 
-### createTravelBooking
+### createTravelBooking (direct action test, bypasses the agent/HITL)
 # @name createTravelBooking_POST
 POST {{server}}/odata/v4/travel-agent/createTravelBooking
 Content-Type: application/json
@@ -38,11 +37,58 @@ Content-Type: application/json
   ]
 }
 
-### invoke (full agent — needs OpenRouter key + MCP server on :4005 running)
-# @name invoke_POST
+#########################################
+### HITL multi-turn conversation (via /invoke)
+### IMPORTANT: send the SAME x-correlation-id header on every call below
+### so they all resolve to the same LangGraph thread_id.
+#########################################
+
+### TEST 5: full request, all details available — should reach the itinerary + pause for approval
+# @name invoke_book
 POST {{server}}/odata/v4/travel-agent/invoke
 Content-Type: application/json
+x-correlation-id: {{thread-id}}
 
 {
-  "message": "Find me a flight from SFO to JFK"
+  "message": "Book a flight for customer Pierre Marshall from SFO to LAX on 2027-03-08"
+}
+
+### TEST 6: HITL APPROVE — resumes the SAME thread, should now call create_travel_booking
+# @name invoke_approve
+POST {{server}}/odata/v4/travel-agent/invoke
+Content-Type: application/json
+x-correlation-id: {{thread-id}}
+
+{
+  "message": "approve"
+}
+
+### TEST 7 (alternative to Test 6): HITL REJECT — resumes the SAME thread, booking must NOT be created
+# @name invoke_reject
+POST {{server}}/odata/v4/travel-agent/invoke
+Content-Type: application/json
+x-correlation-id: {{thread-id}}
+
+{
+  "message": "reject"
+}
+
+### TEST 1: missing customer — agent should ask for it instead of guessing
+# @name invoke_missing_customer
+POST {{server}}/odata/v4/travel-agent/invoke
+Content-Type: application/json
+x-correlation-id: missing-customer-thread
+
+{
+  "message": "Book a flight from SFO to LAX on 2027-03-08"
+}
+
+### TEST 8: user supplies the missing info on the SAME thread as above
+# @name invoke_supply_missing
+POST {{server}}/odata/v4/travel-agent/invoke
+Content-Type: application/json
+x-correlation-id: missing-customer-thread
+
+{
+  "message": "The customer is Pierre Marshall"
 }
