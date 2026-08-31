@@ -1,8 +1,26 @@
 import cds from "@sap/cds";
+// import { searchAirports, searchFlights } from "./agents/travel-agent/tools.js";
 import { searchAirports, searchFlights } from "./agents/travel-agent/tools.js";
+
+import { getAgent } from "./agents/travel-agent/agent.js";
 
 export class TravelAgentService extends cds.ApplicationService {
   async init() {
+    this.on("invoke", async (req) => {
+      const { message } = req.data;
+
+      const agentInputs = {
+        messages: [{ role: "user", content: message }],
+      };
+
+      const travelAgent = await getAgent();
+      const result = await travelAgent.invoke(agentInputs);
+
+      console.log(result.messages[result.messages.length - 1].content);
+
+      return req.reply(result.messages[result.messages.length - 1].content);
+    });
+
     const TravelService = await cds.connect.to("TravelService");
 
     /** Helper function to get today's date in YYYY-MM-DD format. */

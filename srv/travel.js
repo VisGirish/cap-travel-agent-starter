@@ -6,7 +6,7 @@ export class TravelService extends cds.ApplicationService {
 
     this.before("CREATE", Travels, async (req) => {
       const maxTravelItem = await SELECT.one(`max(ID) as maxID`).from(Travels);
-      req.data.ID = maxTravelItem?.maxID + 1;
+      req.data.ID = (maxTravelItem?.maxID || 0) + 1;
     });
 
     return super.init();

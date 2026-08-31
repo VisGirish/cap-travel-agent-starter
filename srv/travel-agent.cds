@@ -1,5 +1,5 @@
 service TravelAgentService {
-
+     action invoke(message: String) returns String;
     /**
      * Persist a confirmed travel itinerary (header + flight bookings) into the
      * xtravels TravelService DB so the trip shows up in the Fiori UI.
